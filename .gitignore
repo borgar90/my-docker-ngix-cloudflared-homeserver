@@ -1,0 +1,15 @@
+# Ignore Docker data and volumes
+core/data/
+core/mail/
+*/storage/
+*.env
+.env
+# Ignore local node_modules, build caches
+node_modules/
+.next/
+dist/
+build/
+# Ignore system files
+.DS_Store
+*.log
+*.pid

@@ -1,0 +1,158 @@
+
+networks:
+  devnet:
+    external: true
+
+services:
+  # Node.js runtime
+  node:
+    image: node:22-alpine
+    container_name: node-core
+    restart: unless-stopped
+    command: ["tail", "-f", "/dev/null"]
+    working_dir: /workspace
+    volumes:
+      - ./data/node:/workspace          # Core Node environment (if needed)
+      - ../projects:/workspace/projects # Mount all projects
+    networks:
+      - devnet
+
+  # Python runtime
+  python:
+    image: python:3.12-alpine
+    container_name: python-core
+    restart: unless-stopped
+    command: ["tail", "-f", "/dev/null"]
+    working_dir: /workspace
+    volumes:
+      - ./data/python:/workspace
+      - ../projects:/workspace/projects
+    networks:
+      - devnet
+
+  # Java runtime
+  java:
+    image: openjdk:20-jdk
+    container_name: java
+    command: ["tail", "-f", "/dev/null"]
+    restart: unless-stopped
+    volumes:
+      - ./projects:/projects
+    working_dir: /projects
+    networks:
+      - devnet
+
+  # PHP runtime
+  php:
+    image: php:8.3-fpm-alpine
+    container_name: php-core
+    restart: unless-stopped
+    command: ["tail", "-f", "/dev/null"]
+    working_dir: /workspace
+    volumes:
+      - ./data/php:/workspace
+      - ../projects:/workspace/projects
+    networks:
+      - devnet
+
+  # C# runtime (dotnet)
+  dotnet:
+    image: mcr.microsoft.com/dotnet/sdk:8.0
+    container_name: dotnet-core
+    restart: unless-stopped
+    command: ["tail", "-f", "/dev/null"]
+    working_dir: /workspace
+    volumes:
+      - ./data/dotnet:/workspace
+      - ../projects:/workspace/projects
+    networks:
+      - devnet
+
+  # Ruby runtime
+  ruby:
+    image: ruby:3.1
+    container_name: ruby
+    restart: unless-stopped
+    command: ["tail", "-f", "/dev/null"]
+    working_dir: /projects
+    volumes:
+      - ./projects:/projects
+    networks:
+      - devnet
+
+  # MySQL
+  mysql:
+    image: mysql:8
+    container_name: mysql-core
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "supersecret"
+      MYSQL_DATABASE: "defaultdb"
+      MYSQL_USER: "user"
+      MYSQL_PASSWORD: "password"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    networks:
+      - devnet
+
+  # PostgreSQL
+  postgres:
+    image: postgres:16
+    container_name: postgres-core
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "supersecret"
+      POSTGRES_USER: "user"
+      POSTGRES_DB: "defaultdb"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks:
+      - devnet
+
+  # MongoDB
+  mongodb:
+    image: mongo:7
+    container_name: mongodb-core
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: "supersecret"
+    volumes:
+      - ./data/mongodb:/data/db
+    networks:
+      - devnet
+
+  # Supabase
+  supabase:
+    image: supabase/supabase-dev:latest
+    container_name: supabase
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "postgres"
+      POSTGRES_USER: "postgres"
+      POSTGRES_DB: "postgres"
+    volumes:
+      - ./data/supabase:/var/lib/postgresql/data
+    ports:
+      - "8000:8000"
+    networks:
+      - devnet
+
+  # Mail server
+  mail:
+    image: mailserver/docker-mailserver:latest
+    container_name: mail-core
+    hostname: mail
+    domainname: borgar-stensrud.no
+    restart: unless-stopped
+    environment:
+      ENABLE_SPAMASSASSIN: 1
+      ENABLE_CLAMAV: 1
+      ENABLE_FAIL2BAN: 1
+      POSTMASTER_ADDRESS: postmaster@borgar-stensrud.no
+    volumes:
+      - ./mail:/var/mail
+      - ./mail-state:/var/mail-state
+      - ./config/:/tmp/docker-mailserver/
+    networks:
+      - devnet
